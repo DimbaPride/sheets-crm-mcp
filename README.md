@@ -2,6 +2,8 @@
 
 ![Sheets CRM MCP Server](assets/cover.png)
 
+**▶ 47-second demo:** [watch the video](assets/demo.mp4) (Claude searching and adding contacts, the delete request refused, 64 tests passing).
+
 Teams that keep their contacts in a Google Sheet can't easily let an AI assistant work with that data: either the assistant can't see it, or you hand it broad spreadsheet access and hope it never overwrites or deletes the wrong thing. This project is a [Model Context Protocol](https://modelcontextprotocol.io) server that sits in between. Claude (or any MCP client) gets four narrow tools to **search** contacts, **read** one, **add** one, and **append to one contact's notes**, and nothing else. There is no delete tool, the storage layer refuses any write that touches more than one row, every write is audited, and a read-only switch removes the write tools entirely. It runs locally over stdio (Claude Desktop, Claude Code) or remotely over Streamable HTTP behind a bearer token (claude.ai custom connectors).
 
 ## Status (read this first)
