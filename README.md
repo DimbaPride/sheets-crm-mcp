@@ -203,4 +203,4 @@ Last run: **64 passed, 0 failed.** Coverage by area: validation and limits, dupl
 
 ---
 
-**Need an MCP server or AI agent for your own stack** (CRM, helpdesk, database, internal API)? I build these with the same tests and guardrails. Reach me on [Upwork](https://www.upwork.com/freelancers/~01975cca92b38f6d58).
+**Need an MCP server or AI agent for your own stack** (CRM, helpdesk, database, internal API)? I build these with the same tests and guardrails. Reach me on [Upwork](https://www.upwork.com/freelancers/~01975cca92b38f6d58) or order a fixed-price package on [Fiverr](https://www.fiverr.com/bergamascocaio/build-a-custom-mcp-server-to-connect-claude-to-your-tools-and-data).
