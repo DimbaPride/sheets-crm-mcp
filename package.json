@@ -1,6 +1,7 @@
 {
   "name": "sheets-crm-mcp",
   "version": "1.0.0",
+  "mcpName": "io.github.DimbaPride/sheets-crm-mcp",
   "description": "MCP server that lets Claude search and add contacts in a Google Sheet used as a lightweight CRM, with strict write guardrails.",
   "type": "module",
   "private": true,

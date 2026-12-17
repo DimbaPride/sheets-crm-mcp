@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.DimbaPride/sheets-crm-mcp",
+  "description": "Guardrailed CRM over a Google Sheet: search, read, add contacts and append notes. No deletes.",
+  "repository": {
+    "url": "https://github.com/DimbaPride/sheets-crm-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "sheets-crm-mcp",
+      "version": "1.0.0",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "STORE", "description": "\"json\" (local demo file, no credentials) or \"sheets\" (Google Sheets via service account).", "default": "json" },
+        { "name": "SHEET_ID", "description": "Google spreadsheet id (only when STORE=sheets)." },
+        { "name": "GOOGLE_SERVICE_ACCOUNT_JSON", "description": "Path to the service account JSON key (only when STORE=sheets).", "isSecret": true },
+        { "name": "READ_ONLY", "description": "true removes the write tools entirely.", "default": "false" }
+      ]
+    }
+  ]
+}

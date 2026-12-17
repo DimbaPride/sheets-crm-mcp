@@ -142,6 +142,20 @@ Claude Code: `claude mcp add sheets-crm -e STORE=json -e DATA_FILE=/abs/data/con
 
 On first run the data file is created from the seed file.
 
+### Install with npx (once the npm package is published)
+
+```bash
+claude mcp add sheets-crm -e STORE=json -- npx -y sheets-crm-mcp
+```
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{ "mcpServers": { "sheets-crm": { "command": "npx", "args": ["-y", "sheets-crm-mcp"], "env": { "STORE": "json" } } } }
+```
+
+Registry name: `io.github.DimbaPride/sheets-crm-mcp` (see `server.json`). Until the package is on npm, use the local build instructions above.
+
 ### claude.ai remote connector (Streamable HTTP + bearer token)
 
 ```bash
