@@ -1,0 +1,327 @@
+[
+  {
+    "id": "C0001",
+    "name": "Ada Fontaine",
+    "email": "ada.fontaine@example.com",
+    "company": "Lumenfield Robotics",
+    "phone": "+1-555-0110",
+    "tags": [
+      "lead",
+      "robotics"
+    ],
+    "notes": "Met at a (fictional) trade show; interested in pilot.",
+    "created_at": "2026-01-03T09:00:00.000Z"
+  },
+  {
+    "id": "C0002",
+    "name": "Bruno Calderwood",
+    "email": "bruno.calderwood@example.com",
+    "company": "Pinecrest Logistics",
+    "phone": "+1-555-0111",
+    "tags": [
+      "customer",
+      "logistics"
+    ],
+    "notes": "Renewal due in Q3.",
+    "created_at": "2026-02-04T09:00:00.000Z"
+  },
+  {
+    "id": "C0003",
+    "name": "Chiara Okonkwo",
+    "email": "chiara.okonkwo@example.com",
+    "company": "Harborlight Studios",
+    "phone": "+1-555-0112",
+    "tags": [
+      "lead",
+      "design"
+    ],
+    "notes": "",
+    "created_at": "2026-03-05T09:00:00.000Z"
+  },
+  {
+    "id": "C0004",
+    "name": "Dmitri Valdez",
+    "email": "dmitri.valdez@example.com",
+    "company": "Quillon Analytics",
+    "phone": "+1-555-0113",
+    "tags": [
+      "partner",
+      "data"
+    ],
+    "notes": "Wants a joint webinar.",
+    "created_at": "2026-04-06T09:00:00.000Z"
+  },
+  {
+    "id": "C0005",
+    "name": "Elena Marchetti",
+    "email": "elena.marchetti@example.com",
+    "company": "Brightwater Foods",
+    "phone": "+1-555-0114",
+    "tags": [
+      "customer",
+      "retail"
+    ],
+    "notes": "Prefers email over phone.",
+    "created_at": "2026-05-07T09:00:00.000Z"
+  },
+  {
+    "id": "C0006",
+    "name": "Farid Lindqvist",
+    "email": "farid.lindqvist@example.com",
+    "company": "Northgate Energy",
+    "phone": "+1-555-0115",
+    "tags": [
+      "lead",
+      "energy"
+    ],
+    "notes": "",
+    "created_at": "2026-06-08T09:00:00.000Z"
+  },
+  {
+    "id": "C0007",
+    "name": "Greta Whitlock",
+    "email": "greta.whitlock@example.com",
+    "company": "Moss & Ember Cafe",
+    "phone": "+1-555-0116",
+    "tags": [
+      "customer",
+      "hospitality"
+    ],
+    "notes": "Orders monthly.",
+    "created_at": "2026-07-09T09:00:00.000Z"
+  },
+  {
+    "id": "C0008",
+    "name": "Hiroshi Albrecht",
+    "email": "hiroshi.albrecht@example.com",
+    "company": "Tessellate Labs",
+    "phone": "+1-555-0117",
+    "tags": [
+      "lead",
+      "software"
+    ],
+    "notes": "Asked for API docs.",
+    "created_at": "2026-08-10T09:00:00.000Z"
+  },
+  {
+    "id": "C0009",
+    "name": "Ines Kowalczyk",
+    "email": "ines.kowalczyk@example.com",
+    "company": "Copperline Studios",
+    "phone": "+1-555-0118",
+    "tags": [
+      "partner",
+      "design"
+    ],
+    "notes": "",
+    "created_at": "2026-09-11T09:00:00.000Z"
+  },
+  {
+    "id": "C0010",
+    "name": "Jamal Thornbury",
+    "email": "jamal.thornbury@example.com",
+    "company": "Redfern Construction",
+    "phone": "+1-555-0119",
+    "tags": [
+      "customer",
+      "construction"
+    ],
+    "notes": "Invoice sent, awaiting payment.",
+    "created_at": "2026-01-12T09:00:00.000Z"
+  },
+  {
+    "id": "C0011",
+    "name": "Kaia Brennan",
+    "email": "kaia.brennan@example.com",
+    "company": "Lumenfield Robotics",
+    "phone": "+1-555-0120",
+    "tags": [
+      "customer",
+      "robotics"
+    ],
+    "notes": "Second contact at Lumenfield.",
+    "created_at": "2026-02-13T09:00:00.000Z"
+  },
+  {
+    "id": "C0012",
+    "name": "Lucas Delacroix",
+    "email": "lucas.delacroix@example.com",
+    "company": "Saltmarsh Travel",
+    "phone": "+1-555-0121",
+    "tags": [
+      "lead",
+      "travel"
+    ],
+    "notes": "",
+    "created_at": "2026-03-14T09:00:00.000Z"
+  },
+  {
+    "id": "C0013",
+    "name": "Mira Oyelaran",
+    "email": "mira.oyelaran@example.com",
+    "company": "Quillon Analytics",
+    "phone": "+1-555-0122",
+    "tags": [
+      "customer",
+      "data"
+    ],
+    "notes": "Champion on the data team.",
+    "created_at": "2026-04-15T09:00:00.000Z"
+  },
+  {
+    "id": "C0014",
+    "name": "Nikolai Hargreave",
+    "email": "nikolai.hargreave@example.com",
+    "company": "Ironbark Legal",
+    "phone": "+1-555-0123",
+    "tags": [
+      "lead",
+      "legal"
+    ],
+    "notes": "Follow up after holidays.",
+    "created_at": "2026-05-16T09:00:00.000Z"
+  },
+  {
+    "id": "C0015",
+    "name": "Odalys Ferreira",
+    "email": "odalys.ferreira@example.com",
+    "company": "Verdant Gardens Co.",
+    "phone": "+1-555-0124",
+    "tags": [
+      "customer",
+      "retail"
+    ],
+    "notes": "",
+    "created_at": "2026-06-17T09:00:00.000Z"
+  },
+  {
+    "id": "C0016",
+    "name": "Pavel Sundqvist",
+    "email": "pavel.sundqvist@example.com",
+    "company": "Northgate Energy",
+    "phone": "+1-555-0125",
+    "tags": [
+      "partner",
+      "energy"
+    ],
+    "notes": "Intro to their procurement lead.",
+    "created_at": "2026-07-18T09:00:00.000Z"
+  },
+  {
+    "id": "C0017",
+    "name": "Quinn Aldridge",
+    "email": "quinn.aldridge@example.com",
+    "company": "Foxglove Education",
+    "phone": "+1-555-0126",
+    "tags": [
+      "lead",
+      "education"
+    ],
+    "notes": "Interested in a workshop.",
+    "created_at": "2026-08-19T09:00:00.000Z"
+  },
+  {
+    "id": "C0018",
+    "name": "Rosalind Achebe",
+    "email": "rosalind.achebe@example.com",
+    "company": "Tessellate Labs",
+    "phone": "+1-555-0127",
+    "tags": [
+      "customer",
+      "software"
+    ],
+    "notes": "",
+    "created_at": "2026-09-20T09:00:00.000Z"
+  },
+  {
+    "id": "C0019",
+    "name": "Soren Ibarra",
+    "email": "soren.ibarra@example.com",
+    "company": "Blue Heron Marine",
+    "phone": "+1-555-0128",
+    "tags": [
+      "lead",
+      "marine"
+    ],
+    "notes": "Cold lead, low priority.",
+    "created_at": "2026-01-21T09:00:00.000Z"
+  },
+  {
+    "id": "C0020",
+    "name": "Tamsin Hollis",
+    "email": "tamsin.hollis@example.com",
+    "company": "Harborlight Studios",
+    "phone": "+1-555-0129",
+    "tags": [
+      "customer",
+      "design"
+    ],
+    "notes": "Prefers morning calls.",
+    "created_at": "2026-02-22T09:00:00.000Z"
+  },
+  {
+    "id": "C0021",
+    "name": "Umar Castellanos",
+    "email": "umar.castellanos@example.com",
+    "company": "Pinecrest Logistics",
+    "phone": "+1-555-0130",
+    "tags": [
+      "lead",
+      "logistics"
+    ],
+    "notes": "",
+    "created_at": "2026-03-23T09:00:00.000Z"
+  },
+  {
+    "id": "C0022",
+    "name": "Vivienne Roark",
+    "email": "vivienne.roark@example.com",
+    "company": "Goldfinch Finance",
+    "phone": "+1-555-0131",
+    "tags": [
+      "partner",
+      "finance"
+    ],
+    "notes": "Referral partner.",
+    "created_at": "2026-04-24T09:00:00.000Z"
+  },
+  {
+    "id": "C0023",
+    "name": "Wendell Papadakis",
+    "email": "wendell.papadakis@example.com",
+    "company": "Redfern Construction",
+    "phone": "+1-555-0132",
+    "tags": [
+      "lead",
+      "construction"
+    ],
+    "notes": "",
+    "created_at": "2026-05-25T09:00:00.000Z"
+  },
+  {
+    "id": "C0024",
+    "name": "Xia Montgomery",
+    "email": "xia.montgomery@example.com",
+    "company": "Foxglove Education",
+    "phone": "+1-555-0133",
+    "tags": [
+      "customer",
+      "education"
+    ],
+    "notes": "Annual plan.",
+    "created_at": "2026-06-26T09:00:00.000Z"
+  },
+  {
+    "id": "C0025",
+    "name": "Yusuf Eriksen",
+    "email": "yusuf.eriksen@example.com",
+    "company": "Blue Heron Marine",
+    "phone": "+1-555-0134",
+    "tags": [
+      "customer",
+      "marine"
+    ],
+    "notes": "Needs onboarding call.",
+    "created_at": "2026-07-27T09:00:00.000Z"
+  }
+]

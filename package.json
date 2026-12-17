@@ -1,0 +1,32 @@
+{
+  "name": "sheets-crm-mcp",
+  "version": "1.0.0",
+  "description": "MCP server that lets Claude search and add contacts in a Google Sheet used as a lightweight CRM, with strict write guardrails.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "bin": { "sheets-crm-mcp": "dist/main-stdio.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "dev:http": "tsx src/main-http.ts",
+    "dev:stdio": "tsx src/main-stdio.ts",
+    "start:stdio": "node dist/main-stdio.js",
+    "start:http": "node dist/main-http.js",
+    "demo": "tsx scripts/demo.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "^5.3.0",
+    "googleapis": "^191.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

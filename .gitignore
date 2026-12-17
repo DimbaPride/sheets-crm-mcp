@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.json.bak
+data/contacts.json
+logs/
+credentials/
+service-account*.json
