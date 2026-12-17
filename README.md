@@ -1,5 +1,7 @@
 # Sheets CRM MCP Server
 
+![Sheets CRM MCP Server](assets/cover.png)
+
 Teams that keep their contacts in a Google Sheet can't easily let an AI assistant work with that data: either the assistant can't see it, or you hand it broad spreadsheet access and hope it never overwrites or deletes the wrong thing. This project is a [Model Context Protocol](https://modelcontextprotocol.io) server that sits in between. Claude (or any MCP client) gets four narrow tools to **search** contacts, **read** one, **add** one, and **append to one contact's notes**, and nothing else. There is no delete tool, the storage layer refuses any write that touches more than one row, every write is audited, and a read-only switch removes the write tools entirely. It runs locally over stdio (Claude Desktop, Claude Code) or remotely over Streamable HTTP behind a bearer token (claude.ai custom connectors).
 
 ## Status (read this first)
@@ -183,3 +185,8 @@ npm run demo     # scripted session against the built stdio server
 ```
 
 Last run: **64 passed, 0 failed.** Coverage by area: validation and limits, duplicate rejection and concurrent adds, search behaviour (case, AND semantics, filters, ranking, limit cap), single-row guard and rate limiter and audit log, read-only mode, the Google adapter against a fake Sheets API, an in-process MCP client/server run over the SDK's in-memory transport, the HTTP transport with and without the token (including a full SDK client round trip), and the real stdio server spawned as a child process. No test touches the network or Google.
+
+
+---
+
+**Need an MCP server or AI agent for your own stack** (CRM, helpdesk, database, internal API)? I build these with the same tests and guardrails. Reach me on [Upwork](https://www.upwork.com/freelancers/~01975cca92b38f6d58).
