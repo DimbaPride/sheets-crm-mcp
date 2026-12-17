@@ -1,0 +1,33 @@
+# Fly.io: `fly launch --no-deploy --copy-config`, set secrets (DEPLOY.md), then `fly deploy`.
+# Unverified against a live Fly account. Change `app` to a unique name.
+app = "sheets-crm-mcp-CHANGE-ME"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  STORE = "sheets"
+  SHEET_TAB = "Contacts"
+  TRUST_PROXY = "true"
+  PORT = "3000"
+  HOST = "0.0.0.0"
+  # PUBLIC_URL = "https://<app>.fly.dev"   (set as env or secret; no path)
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"     # scale to zero when idle (cold start on the next request)
+  auto_start_machines = true
+  min_machines_running = 0        # set to 1 to keep the connector always warm (small monthly cost)
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

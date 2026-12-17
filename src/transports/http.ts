@@ -4,7 +4,9 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
+import { mcpAuthRouter, getOAuthProtectedResourceMetadataUrl } from "@modelcontextprotocol/sdk/server/auth/router.js";
 import { createServer, type Runtime } from "../server.js";
+import { OwnerOAuthProvider } from "../oauth/provider.js";
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
@@ -14,19 +16,55 @@ export function tokenMatches(header: string | undefined, expected: string): bool
   return !!m && timingSafeEqual(digest(m[1] ?? ""), digest(expected));
 }
 
-export function createHttpApp(rt: Runtime): Express {
+export function createHttpApp(rt: Runtime, opts: { now?: () => number } = {}): Express {
   const token = rt.config.http.authToken;
-  if (!token) throw new Error("MCP_AUTH_TOKEN is required to run the HTTP transport.");
+  const oauthCfg = rt.config.http.oauth;
+  if (!token && !oauthCfg) {
+    throw new Error("The HTTP transport needs auth: set MCP_AUTH_TOKEN (static bearer token) and/or PUBLIC_URL + OAUTH_OWNER_PASSPHRASE + OAUTH_SIGNING_SECRET (OAuth for claude.ai).");
+  }
 
   const app = express();
   app.disable("x-powered-by");
+  if (rt.config.http.trustProxy) app.set("trust proxy", 1);
   app.get("/health", (_req, res) => void res.json({ status: "ok" }));
 
-  const requireToken = (req: Request, res: Response, next: NextFunction) => {
-    if (!tokenMatches(req.header("authorization"), token)) {
-      res.status(401).set("WWW-Authenticate", 'Bearer realm="sheets-crm-mcp"').json({
+  const provider = oauthCfg ? new OwnerOAuthProvider(oauthCfg, opts.now) : undefined;
+  if (oauthCfg && provider) {
+    app.use(
+      mcpAuthRouter({
+        provider,
+        issuerUrl: oauthCfg.publicUrl,
+        resourceServerUrl: oauthCfg.resourceUrl,
+        resourceName: "Sheets CRM MCP",
+        clientRegistrationOptions: { rateLimit: { windowMs: 60 * 60 * 1000, limit: 60 } },
+      }),
+    );
+    app.post("/oauth/consent", express.urlencoded({ extended: false, limit: "16kb" }), provider.handleConsent);
+  }
+  const metadataUrl = oauthCfg ? getOAuthProtectedResourceMetadataUrl(oauthCfg.resourceUrl) : undefined;
+
+  const requireToken = async (req: Request, res: Response, next: NextFunction) => {
+    const header = req.header("authorization");
+    let ok = !!token && tokenMatches(header, token);
+    let presented = !!header;
+    if (!ok && provider && header) {
+      const m = /^Bearer (.+)$/i.exec(header);
+      if (m) {
+        try {
+          const info = await provider.verifyAccessToken(m[1]!);
+          ok = !info.expiresAt || info.expiresAt > (opts.now ? opts.now() : Date.now() / 1000);
+        } catch {
+          ok = false;
+        }
+      }
+    }
+    if (!ok) {
+      let challenge = 'Bearer realm="sheets-crm-mcp"';
+      if (presented) challenge += ', error="invalid_token"';
+      if (metadataUrl) challenge += `, resource_metadata="${metadataUrl}"`;
+      res.status(401).set("WWW-Authenticate", challenge).json({
         jsonrpc: "2.0",
-        error: { code: -32001, message: "Unauthorized: missing or invalid bearer token." },
+        error: { code: -32001, message: "Unauthorized: missing, invalid or expired bearer token." },
         id: null,
       });
       return;

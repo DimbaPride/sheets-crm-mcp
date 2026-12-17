@@ -6,3 +6,5 @@ data/contacts.json
 logs/
 credentials/
 service-account*.json
+assets/video/_prof/
+assets/video/frames/

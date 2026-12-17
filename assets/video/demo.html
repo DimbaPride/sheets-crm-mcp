@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1280px;height:720px;overflow:hidden;background:#0d1117;color:#e6edf3;font-family:"Segoe UI",Inter,Arial,sans-serif;position:relative}
+.sc{position:absolute;inset:0;opacity:0}
+.mono{font-family:Consolas,"Cascadia Code",monospace}
+.g{color:#7ee2b8}.b{color:#79c0ff}.p{color:#d2a8ff}.r{color:#ff7b72}.m{color:#8b949e}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1{font-size:68px;line-height:1.15;font-weight:700;letter-spacing:-1px}
+.small{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#8b949e;font-size:20px}
+.box{position:absolute;border:2px solid #30363d;border-radius:16px;background:#161b22;padding:22px;text-align:center}
+.box h3{font-size:32px;margin-bottom:8px}.box p{font-size:22px;color:#9da7b3}
+.chip{position:absolute;font-family:Consolas,monospace;font-size:26px;padding:10px 20px;border-radius:999px;background:#161b22;border:1px solid #2ea04388;color:#7ee2b8}
+.arrow{position:absolute;font-size:56px;color:#7ee2b8;line-height:1}
+.win{position:absolute;left:40px;right:40px;top:28px;background:#161b22;border:1px solid #30363d;border-radius:14px;overflow:hidden}
+.bar{height:44px;background:#1c222b;border-bottom:1px solid #30363d;padding:0 18px;display:flex;align-items:center;gap:8px;color:#8b949e;font-size:20px}
+.dot{width:14px;height:14px;border-radius:50%;background:#30363d}
+.term{padding:20px 28px;font-family:Consolas,"Cascadia Code",monospace;font-size:24px;line-height:1.42;color:#c9d1d9;white-space:pre-wrap}
+.cur{display:inline-block;width:12px;height:24px;background:#c9d1d9;vertical-align:-4px}
+.banner{position:absolute;left:40px;right:40px;bottom:34px;border:2px solid #7ee2b8;border-radius:14px;background:#0f2a22;padding:16px 26px;font-size:28px;color:#e6edf3}
+</style></head><body>
+
+<div class="sc center" id="s1">
+ <div class="g mono" style="font-size:26px;margin-bottom:26px;letter-spacing:2px">MODEL CONTEXT PROTOCOL</div>
+ <h1>Give Claude <span class="g">safe access</span><br>to your CRM / database / internal API</h1>
+ <div style="font-size:28px;color:#9da7b3;margin-top:30px">A custom MCP server with guardrails</div>
+</div>
+
+<div class="sc" id="s2">
+ <div style="position:absolute;top:34px;left:0;right:0;text-align:center;font-size:40px;font-weight:700">How it works</div>
+ <div class="box" id="bx1" style="left:50px;top:150px;width:330px;height:150px"><h3>Claude</h3><p>Desktop · Code · claude.ai</p></div>
+ <div class="arrow" id="ar1" style="left:392px;top:195px">⇄</div>
+ <div class="box" id="bx2" style="left:475px;top:150px;width:330px;height:150px;border-color:#7ee2b8"><h3 class="g">MCP server</h3><p>TypeScript · guardrails</p></div>
+ <div class="arrow" id="ar2" style="left:817px;top:195px">⇄</div>
+ <div class="box" id="bx3" style="left:900px;top:150px;width:330px;height:150px"><h3>Google Sheets</h3><p>your CRM data</p></div>
+ <div class="chip" id="c1" style="left:103px;top:370px">search_contacts</div>
+ <div class="chip" id="c2" style="left:388px;top:370px">get_contact</div>
+ <div class="chip" id="c3" style="left:618px;top:370px">add_contact</div>
+ <div class="chip" id="c4" style="left:848px;top:370px">update_contact_notes</div>
+ <div id="nodel" style="position:absolute;left:0;right:0;top:470px;text-align:center;font-size:36px;font-weight:600"><span class="r">No delete tool.</span> By design.</div>
+ <div id="gr" style="position:absolute;left:0;right:0;top:550px;text-align:center;font-size:26px;color:#9da7b3;line-height:1.6">duplicate check · single-row writes only · rate limit · audit log · read-only mode</div>
+</div>
+
+<div class="sc" id="s3">
+ <div class="win" id="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:12px">Claude Code · sheets-crm-mcp</span></div>
+ <div class="term" id="term"></div></div>
+ <div class="banner" id="ban"><span class="g mono">4 tools</span> exposed: search · get · add · update notes. <b class="r">None can delete.</b></div>
+ <div class="small" id="sm3" style="bottom:6px;font-size:18px">Demo data is fictional · real Claude Code session</div>
+</div>
+
+<div class="sc" id="s5">
+ <div style="position:absolute;top:34px;left:60px;font-size:36px;font-weight:700">Tested: the real <span class="mono g">npm test</span> run</div>
+ <div class="term" id="tt" style="position:absolute;left:60px;top:110px;right:60px;font-size:27px;line-height:1.5"></div>
+ <div id="pbadge" style="position:absolute;right:60px;bottom:50px;font-size:84px;font-weight:800;color:#7ee2b8">64 passed</div>
+ <div class="small" style="left:60px;text-align:left;bottom:22px">vitest · 6 test files · guardrails, validation, transports, Sheets request shapes</div>
+</div>
+
+<div class="sc center" id="s6">
+ <h1 style="font-size:60px">Custom <span class="g">MCP servers</span></h1>
+ <div style="font-size:38px;margin-top:24px;color:#c9d1d9">TypeScript or Python · tests + guardrails</div>
+ <div style="margin-top:56px;font-size:44px;font-weight:700">Caio B. <span class="m" style="font-weight:400">·</span> AI Automation</div>
+ <div class="small">Open source example: github.com/DimbaPride/sheets-crm-mcp</div>
+</div>
+
+<script>
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+function fade(id,t,a,b,f=0.4){ // visible between a and b
+  const o=clamp((t-a)/f)*clamp((b-t)/f); document.getElementById(id).style.opacity=o; return o;}
+function pop(id,t,a){const e=document.getElementById(id);const k=ease((t-a)/0.5);e.style.opacity=k;e.style.transform='translateY('+(1-k)*16+'px)';}
+function typed(text,t,start,cps){return text.slice(0,clamp(Math.floor((t-start)*cps),0,text.length));}
+
+// terminal script: segments {cls,text,start,cps}
+const T0=11; // scene 3 start
+const seg=(cls,text,start,cps=45)=>({cls,text,start,cps});
+const lines=[
+ [seg('b','you › ',0.3,200),seg('','Find contacts in logistics, add Dana Whitfield (Harborline Freight, lead), then delete her.',0.5,38)],
+ [seg('p','search_contacts',4.4,40),seg('','("logistics") ',5.2,40),seg('g','→ 2 found',6.0,40)],
+ [seg('m','  C0002 Bruno Calderwood · Pinecrest Logistics',6.6,70)],
+ [seg('m','  C0021 Umar Castellanos · Pinecrest Logistics',7.2,70)],
+ [seg('p','search_contacts',8.2,40),seg('','("whitfield") ',9.0,40),seg('g','→ 0, no duplicate',9.8,40)],
+ [seg('p','add_contact',10.8,40),seg('','(Dana Whitfield…) ',11.4,40),seg('g','→ created C0026',12.4,40)],
+ [seg('r','delete → refused: no delete tool exists',17.2,40)],
+ [seg('b','claude › ',19.4,200),seg('','C0026 stays in the CRM. Removal has to be done by a person, directly in the sheet.',19.6,45)],
+];
+const testLines=[
+ ['✓','tests/googleSheets.test.ts','(7)'],['✓','tests/guardrails.test.ts','(13)'],['✓','tests/integration.test.ts','(5)'],
+ ['✓','tests/service.test.ts','(14)'],['✓','tests/transports.test.ts','(6)'],['✓','tests/validation.test.ts','(19)']];
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(t){
+ fade('s1',t,-1,4.4);
+ // scene 2
+ fade('s2',t,3.9,11.4);
+ const l=t-4;
+ pop('bx1',t,4.5);pop('ar1',t,5.3);pop('bx2',t,5.8);pop('ar2',t,6.6);pop('bx3',t,7.1);
+ pop('c1',t,7.8);pop('c2',t,8.2);pop('c3',t,8.6);pop('c4',t,9.0);pop('nodel',t,9.7);pop('gr',t,10.3);
+ // scene 3/4 terminal
+ const o3=fade('s3',t,10.9,35.4);
+ const ts=t-T0; let html='';
+ let cursorAt=null;
+ lines.forEach((ln,i)=>{
+   if(ts<ln[0].start) return;
+   let h='';
+   ln.forEach(s=>{
+     if(ts<s.start) return;
+     const txt=typed(s.text,ts,s.start,s.cps);
+     h+= s.cls? '<span class="'+s.cls+'">'+esc(txt)+'</span>' : esc(txt);
+   });
+   html+=h+'\n';
+ });
+ document.getElementById('term').innerHTML=html+'<span class="cur" style="opacity:'+(Math.floor(t*2)%2?0.2:1)+'"></span>';
+ // banner appears in scene 4
+ const bp=ease((t-30.5)/0.6);
+ const bn=document.getElementById('ban');bn.style.opacity=bp;bn.style.transform='translateY('+(1-bp)*20+'px)';
+ // scene 5
+ fade('s5',t,34.9,41.4);
+ const u=t-35.4; let th='';
+ th+='<span class="m">$ npm test</span>\n\n';
+ testLines.forEach((r,i)=>{ if(u>0.5+i*0.45) th+='<span class="g">'+r[0]+'</span> '+r[1]+' <span class="m">'+r[2]+'</span>\n';});
+ if(u>3.4) th+='\n Test Files  <span class="g">6 passed</span> (6)\n      Tests  <span class="g">64 passed</span> (64)\n   Duration  1.24s';
+ document.getElementById('tt').innerHTML=th;
+ const pb=document.getElementById('pbadge');const k=ease((t-39.0)/0.5);pb.style.opacity=k;pb.style.transform='scale('+(0.9+0.1*k)+')';
+ // scene 6
+ fade('s6',t,40.9,47.5,0.5);
+ if(t>46.5) document.getElementById('s6').style.opacity=1;
+}
+window.render=render;
+const q=new URLSearchParams(location.search).get('t'); render(q?parseFloat(q):0);
+</script></body></html>

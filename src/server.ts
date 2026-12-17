@@ -37,7 +37,7 @@ export function createServer(rt: Runtime, sessionId: string = randomUUID()): Mcp
       limiter: new RateLimiter({ read: rt.config.rateLimits.read, write: rt.config.rateLimits.write }),
       sessionId: () => sessionId,
     },
-    { readOnly: rt.config.readOnly },
+    { readOnly: rt.config.readOnly, enabledTools: rt.config.enabledTools },
   );
   return server;
 }

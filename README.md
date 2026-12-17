@@ -2,16 +2,17 @@
 
 ![Sheets CRM MCP Server](assets/cover.png)
 
-**▶ 47-second demo:** [watch the video](assets/demo.mp4) (Claude searching and adding contacts, the delete request refused, 64 tests passing).
+**▶ 47-second demo:** [watch the video](assets/demo.mp4) (Claude searching and adding contacts, the delete request refused; recorded before the OAuth and allowlist features were added).
 
-Teams that keep their contacts in a Google Sheet can't easily let an AI assistant work with that data: either the assistant can't see it, or you hand it broad spreadsheet access and hope it never overwrites or deletes the wrong thing. This project is a [Model Context Protocol](https://modelcontextprotocol.io) server that sits in between. Claude (or any MCP client) gets four narrow tools to **search** contacts, **read** one, **add** one, and **append to one contact's notes**, and nothing else. There is no delete tool, the storage layer refuses any write that touches more than one row, every write is audited, and a read-only switch removes the write tools entirely. It runs locally over stdio (Claude Desktop, Claude Code) or remotely over Streamable HTTP behind a bearer token (claude.ai custom connectors).
+Teams that keep their contacts in a Google Sheet can't easily let an AI assistant work with that data: either the assistant can't see it, or you hand it broad spreadsheet access and hope it never overwrites or deletes the wrong thing. This project is a [Model Context Protocol](https://modelcontextprotocol.io) server that sits in between. Claude (or any MCP client) gets four narrow tools to **search** contacts, **read** one, **add** one, and **append to one contact's notes**, and nothing else. There is no delete tool, the storage layer refuses any write that touches more than one row, every write is audited, and a read-only switch removes the write tools entirely. It runs locally over stdio (Claude Desktop, Claude Code) or remotely over Streamable HTTP as a claude.ai custom connector, secured by a bearer token or by a built-in single-owner OAuth 2.1 flow.
 
 ## Status (read this first)
 
 - **Demo data is fictional.** The 25 seed contacts use made-up names/companies and `example.com` emails.
-- **Everything in this repo was run and tested against the local JSON store.** The demo, the example outputs below, `DEMO.md` and the 64 tests all use `LocalJsonStore`.
+- **The demo, the example outputs below and `DEMO.md` were produced against the local JSON store.** The automated tests (105) cover the JSON store, the Sheets adapter against a fake, the HTTP transport, the OAuth flow and the tool allowlist.
 - **The Google Sheets adapter is implemented against the Sheets v4 API (`values.get` / `values.append` / `values.update`) but has not been run against a live Google Sheet.** Its tests use an in-memory fake of the Sheets API to check request shapes, header mapping and single-row/single-cell enforcement. To use it you need your own Google Cloud service account (setup below). Expect to spend a few minutes verifying it on your sheet before relying on it.
-- The Docker image has not been built in the environment this was developed in (no Docker available there); the Dockerfile is straightforward but treat it as unverified.
+- **Not tested against live claude.ai.** The OAuth flow is verified with the official MCP SDK client and raw HTTP over plain `127.0.0.1`; what claude.ai requires was taken from Anthropic's docs ([docs/CLAUDE-AI-CONNECTOR.md](docs/CLAUDE-AI-CONNECTOR.md)), not observed. Docs also say a static bearer token entered as an API key/request header works as a custom connector; likewise untested live.
+- **The Docker image has not been built** (no Docker in the environment this was developed in), and `render.yaml` / `fly.toml` have not been deployed. The production-only dependency install plus `node dist/main-http.js` was run by hand and serves the OAuth metadata and 401 challenge correctly. See [DEPLOY.md](DEPLOY.md) and do its read-only smoke test first.
 
 ## Architecture
 
@@ -22,10 +23,10 @@ flowchart LR
     CW["claude.ai custom connector"]
   end
   CD -- "stdio" --> S
-  CW -- "HTTPS + Bearer token" --> H["Streamable HTTP transport<br/>(bearer check, sessions)"]
+  CW -- "HTTPS + OAuth 2.1 or Bearer token" --> H["Streamable HTTP transport<br/>(OAuth server, token check, sessions)"]
   H --> S
   subgraph Server["sheets-crm-mcp"]
-    S["McpServer<br/>4 tools (2 hidden if READ_ONLY)"]
+    S["McpServer<br/>4 tools (ENABLED_TOOLS / READ_ONLY trim them)"]
     S --> G["Guardrails<br/>rate limit / field limits / audit log"]
     G --> SVC["CrmService<br/>validation, duplicate check,<br/>id + created_at, serialised writes"]
     SVC --> ST{{"ContactStore interface<br/>list / append / updateNotes"}}
@@ -36,7 +37,7 @@ flowchart LR
   G -.-> A[("audit.jsonl")]
 ```
 
-Source layout: `src/server.ts` (wiring), `src/tools/*` (tool definitions), `src/service.ts` (business rules), `src/search.ts`, `src/guardrails.ts`, `src/config.ts`, `src/store/*` (adapters), `src/transports/http.ts`.
+Source layout: `src/server.ts` (wiring), `src/tools/*` (tool definitions), `src/service.ts` (business rules), `src/search.ts`, `src/guardrails.ts`, `src/config.ts`, `src/store/*` (adapters), `src/transports/http.ts`, `src/oauth/*` (single-owner OAuth 2.1 provider, built on the SDK auth router).
 
 ## Tools
 
@@ -105,7 +106,9 @@ A full scripted session is in [DEMO.md](DEMO.md).
 | **Read-only mode** | `READ_ONLY=true` means `add_contact` and `update_contact_notes` are never registered: the model cannot see or call them. | `integration` |
 | **No formula injection** | The Google adapter writes with `valueInputOption=RAW`, so a value like `=IMPORTXML(...)` is stored as text and never evaluated. | `googleSheets` |
 | **Duplicate protection under concurrency** | Writes are serialised, so two simultaneous adds of the same email yield exactly one row. | `service` |
-| **HTTP auth** | Every `/mcp` request needs `Authorization: Bearer <MCP_AUTH_TOKEN>` (constant-time comparison). The HTTP server refuses to start without a token. | `transports` |
+| **Tool allowlist** | `ENABLED_TOOLS=search_contacts,add_contact` registers only those tools, so a client's reduced scope is a config change. Unknown names stop startup; `READ_ONLY` still wins. | `allowlist` |
+| **HTTP auth** | Every `/mcp` request needs either `Authorization: Bearer <MCP_AUTH_TOKEN>` (constant-time comparison) or a valid OAuth access token. The HTTP server refuses to start with neither configured. | `transports`, `oauth` |
+| **OAuth hardening** | PKCE S256 required, exact redirect-URI allowlist (claude.ai/claude.com callbacks, loopback optional), passphrase-gated consent with lockout, single-use 5-minute codes, 1 h access tokens, rotating refresh tokens, resource (audience) binding, secrets only from env vars. | `oauth` |
 
 Audit lines contain the arguments you passed, which can include personal data. Store and rotate the log accordingly. Note the audit log records write attempts, not reads.
 
@@ -158,21 +161,30 @@ Claude Desktop (`claude_desktop_config.json`):
 
 Registry name: `io.github.DimbaPride/sheets-crm-mcp` (see `server.json`). Until the package is on npm, use the local build instructions above.
 
-### claude.ai remote connector (Streamable HTTP + bearer token)
+### claude.ai remote connector (Streamable HTTP)
+
+claude.ai connects from Anthropic's servers, so the server must be on a public HTTPS URL; [DEPLOY.md](DEPLOY.md) covers Render, Fly.io and Docker, the Google service account, adding the connector, secret rotation and troubleshooting. Two auth modes (use either or both):
 
 ```bash
+# Static bearer token (entered once in claude.ai as an API key / "Authorization: Bearer <token>" header)
 export MCP_AUTH_TOKEN=$(openssl rand -hex 32)
+
+# Built-in OAuth 2.1 for a single owner (claude.ai shows a consent page asking for the passphrase)
+export PUBLIC_URL=https://crm-mcp.example.com        # the public origin, no path
+export OAUTH_OWNER_PASSPHRASE='at least 12 characters'
+export OAUTH_SIGNING_SECRET=$(openssl rand -hex 32)
+
 npm run build && npm run start:http     # listens on 127.0.0.1:3000/mcp  (dev: npm run dev:http)
 ```
 
-Expose it over HTTPS (reverse proxy, Cloudflare Tunnel, a container platform, etc.; TLS termination is not built in) and add the URL `https://your-host/mcp` as a custom connector, supplying the token. Docker:
+The connector URL to enter in claude.ai is `<PUBLIC_URL>/mcp`. What claude.ai requires and how this server meets it (RFC 9728 and 8414 metadata, dynamic client registration, PKCE S256, redirect-URI allowlist, 401 + `WWW-Authenticate`, refresh rotation) is written up with sources in [docs/CLAUDE-AI-CONNECTOR.md](docs/CLAUDE-AI-CONNECTOR.md). Stateless design caveat: single-use codes, refresh rotation and revocation are tracked in memory, so they reset on restart; rotate `OAUTH_SIGNING_SECRET` to revoke everything. `GET /health` is unauthenticated and returns `{"status":"ok"}`.
+
+Docker:
 
 ```bash
 docker build -t sheets-crm-mcp .
 docker run -p 3000:3000 -e MCP_AUTH_TOKEN=... -v crm-data:/data sheets-crm-mcp
 ```
-
-`GET /health` is unauthenticated and returns `{"status":"ok"}`. Verified behaviour: a request without a token or with a wrong token gets `401` and a `WWW-Authenticate: Bearer` header; with the right token the MCP session starts. Note: claude.ai's connector UI may require OAuth for some setups; a static bearer token works for clients that let you set an `Authorization` header. If your client only supports OAuth, an OAuth layer would need to be added in front.
 
 ### Using a real Google Sheet
 
@@ -187,6 +199,7 @@ docker run -p 3000:3000 -e MCP_AUTH_TOKEN=... -v crm-data:/data sheets-crm-mcp
    SHEET_ID=<the long id in the sheet URL>
    SHEET_TAB=Contacts
    ```
+   Optional: `HEADER_ROW=3` if the headers are not in row 1, and `COLUMN_MAP=id=Ref,name=Full Name,email=E-mail` to map different header text. `GOOGLE_SERVICE_ACCOUNT_JSON` may also hold the key JSON itself (for hosts without secret files).
 6. Start with `READ_ONLY=true`, confirm `search_contacts` returns your rows, then enable writes.
 
 Tags are stored as one comma-separated cell (`lead, energy`). Ids are `C0001`, `C0002`, ... (next number after the highest existing id).
@@ -194,13 +207,13 @@ Tags are stored as one comma-separated cell (`lead, energy`). Ids are `C0001`, `
 ## Testing
 
 ```bash
-npm test         # vitest, 64 tests in 6 files
+npm test         # vitest, 105 tests in 9 files
 npm run lint     # tsc --noEmit (strict, noUncheckedIndexedAccess, noUnusedLocals)
 npm run build
 npm run demo     # scripted session against the built stdio server
 ```
 
-Last run: **64 passed, 0 failed.** Coverage by area: validation and limits, duplicate rejection and concurrent adds, search behaviour (case, AND semantics, filters, ranking, limit cap), single-row guard and rate limiter and audit log, read-only mode, the Google adapter against a fake Sheets API, an in-process MCP client/server run over the SDK's in-memory transport, the HTTP transport with and without the token (including a full SDK client round trip), and the real stdio server spawned as a child process. No test touches the network or Google.
+Last run: **105 passed, 0 failed** (stable over five consecutive runs). The original 64 cover validation and limits, duplicate rejection and concurrent adds, search, the single-row guard, rate limiter and audit log, read-only mode, the Google adapter against a fake Sheets API, an in-process MCP client/server run, the HTTP transport with the static token, and the real stdio server spawned as a child process. The 41 added tests cover: OAuth discovery metadata, dynamic client registration and redirect-URI policy, the full authorization-code flow with PKCE (success, wrong verifier, missing or `plain` PKCE), wrong passphrase and lockout, forged consent requests, single-use and expiring codes, cross-client and cross-redirect code use, resource mismatch, access-token expiry, refresh rotation and replay, revocation, secret rotation, restart survival, 401 + `WWW-Authenticate` contract, a round trip using the official SDK client's OAuth support, the `ENABLED_TOOLS` allowlist, and header-row / column-mapping behaviour of the Sheets adapter. No test touches the internet or Google, and none involves live claude.ai.
 
 
 ---

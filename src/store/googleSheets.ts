@@ -42,34 +42,40 @@ export function columnLetter(index: number): string {
 export class GoogleSheetsStore implements ContactStore {
   readonly kind = "google-sheets";
   private readonly tabRef: string;
+  private readonly headerRow: number;
+  /** logical column -> header text (lowercase) used in the sheet */
+  private readonly headerOf: Record<Column, string>;
 
   constructor(
     private readonly api: SheetsValuesApi,
     private readonly sheetId: string,
     tab: string,
+    opts: { headerRow?: number; columnMap?: Partial<Record<Column, string>> } = {},
   ) {
     this.tabRef = `'${tab.replace(/'/g, "''")}'`;
+    this.headerRow = opts.headerRow ?? 1;
+    this.headerOf = Object.fromEntries(COLUMNS.map((c) => [c, (opts.columnMap?.[c] ?? c).toLowerCase()])) as Record<Column, string>;
   }
 
   private async load(): Promise<{ headers: string[]; rows: string[][] }> {
     let values: unknown[][];
     try {
-      const res = await this.api.get({ spreadsheetId: this.sheetId, range: `${this.tabRef}!A:ZZ` });
+      const res = await this.api.get({ spreadsheetId: this.sheetId, range: `${this.tabRef}!A${this.headerRow}:ZZ` });
       values = res.data.values ?? [];
     } catch (err) {
       throw new CrmError("STORAGE", `Google Sheets read failed: ${(err as Error).message}`);
     }
     const [head, ...rest] = values;
-    if (!head) throw new CrmError("STORAGE", "The sheet is empty: row 1 must contain headers (id, name, email, ...).");
+    if (!head) throw new CrmError("STORAGE", `The sheet has no header row at row ${this.headerRow} (expected headers such as id, name, email, ...).`);
     const headers = head.map((h) => String(h).trim().toLowerCase());
-    const missing = REQUIRED.filter((c) => !headers.includes(c));
-    if (missing.length) throw new CrmError("STORAGE", `Sheet header row is missing required column(s): ${missing.join(", ")}.`);
+    const missing = REQUIRED.filter((c) => !headers.includes(this.headerOf[c]));
+    if (missing.length) throw new CrmError("STORAGE", `Sheet header row is missing required column(s): ${missing.map((c) => this.headerOf[c]).join(", ")}.`);
     return { headers, rows: rest.map((r) => r.map((v) => String(v ?? ""))) };
   }
 
   private toContact(headers: string[], row: string[]): Contact {
     const get = (c: Column) => {
-      const i = headers.indexOf(c);
+      const i = headers.indexOf(this.headerOf[c]);
       return i === -1 ? "" : (row[i] ?? "");
     };
     return {
@@ -95,7 +101,10 @@ export class GoogleSheetsStore implements ContactStore {
   async append(contact: Contact): Promise<void> {
     const { headers } = await this.load();
     const flat: Record<Column, string> = { ...contact, tags: contact.tags.join(", ") };
-    const row = headers.map((h) => ((COLUMNS as readonly string[]).includes(h) ? flat[h as Column] : ""));
+    const row = headers.map((h) => {
+      const col = COLUMNS.find((c) => this.headerOf[c] === h);
+      return col ? flat[col] : "";
+    });
     const payload = [row];
     assertSingleRowPayload(payload);
     try {
@@ -113,13 +122,13 @@ export class GoogleSheetsStore implements ContactStore {
 
   async updateNotes(id: string, notes: string): Promise<Contact | null> {
     const { headers, rows } = await this.load();
-    const idCol = headers.indexOf("id");
-    const notesCol = headers.indexOf("notes");
-    if (notesCol === -1) throw new CrmError("STORAGE", "Sheet has no 'notes' column, cannot update notes.");
+    const idCol = headers.indexOf(this.headerOf.id);
+    const notesCol = headers.indexOf(this.headerOf.notes);
+    if (notesCol === -1) throw new CrmError("STORAGE", `Sheet has no '${this.headerOf.notes}' column, cannot update notes.`);
     const idx = rows.findIndex((r) => (r[idCol] ?? "") === id);
     const row = rows[idx];
     if (!row) return null;
-    const range = `${this.tabRef}!${columnLetter(notesCol)}${idx + 2}`; // +1 header, +1 one-based
+    const range = `${this.tabRef}!${columnLetter(notesCol)}${this.headerRow + idx + 1}`; // header row, then data rows (idx is zero-based)
     assertSingleCellRange(range);
     try {
       await this.api.update({ spreadsheetId: this.sheetId, range, valueInputOption: "RAW", requestBody: { values: [[notes]] } });
@@ -130,12 +139,26 @@ export class GoogleSheetsStore implements ContactStore {
   }
 }
 
-/** Builds a real Sheets v4 client from a service-account key file. Imported lazily so the demo needs no credentials. */
-export async function createSheetsApi(serviceAccountJsonPath: string): Promise<SheetsValuesApi> {
+/**
+ * Builds a real Sheets v4 client from a service-account key. `keyOrPath` is a file path, or the key JSON itself
+ * (starts with "{") so hosts without secret files (e.g. Fly.io) can pass it as an environment secret.
+ * Imported lazily so the demo needs no credentials.
+ */
+export async function createSheetsApi(keyOrPath: string): Promise<SheetsValuesApi> {
   const { google } = await import("googleapis");
-  const auth = new google.auth.GoogleAuth({
-    keyFile: serviceAccountJsonPath,
-    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-  });
+  const scopes = ["https://www.googleapis.com/auth/spreadsheets"];
+  const inline = keyOrPath.trim().startsWith("{");
+  let auth;
+  if (inline) {
+    let credentials: Record<string, unknown>;
+    try {
+      credentials = JSON.parse(keyOrPath) as Record<string, unknown>;
+    } catch {
+      throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON looks like inline JSON but could not be parsed.");
+    }
+    auth = new google.auth.GoogleAuth({ credentials, scopes });
+  } else {
+    auth = new google.auth.GoogleAuth({ keyFile: keyOrPath, scopes });
+  }
   return google.sheets({ version: "v4", auth }).spreadsheets.values as unknown as SheetsValuesApi;
 }

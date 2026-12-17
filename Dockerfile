@@ -25,6 +25,7 @@ RUN mkdir /data && chown node:node /data
 USER node
 VOLUME ["/data"]
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:3000/health || exit 1
-# MCP_AUTH_TOKEN must be supplied at run time. For stdio use: docker run -i ... node dist/main-stdio.js
+# Shell form so $PORT (Render injects its own) is expanded at run time.
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- "http://127.0.0.1:${PORT}/health" || exit 1
+# Auth must be supplied at run time: MCP_AUTH_TOKEN and/or PUBLIC_URL + OAUTH_OWNER_PASSPHRASE + OAUTH_SIGNING_SECRET. For stdio use: docker run -i ... node dist/main-stdio.js
 CMD ["node", "dist/main-http.js"]

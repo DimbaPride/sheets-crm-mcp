@@ -1,0 +1,33 @@
+# Render Blueprint: New > Blueprint > pick this repo. Deploys the Dockerfile as a web service.
+# Fill the three `sync: false` values in the Render dashboard (see DEPLOY.md). Unverified against a live Render account.
+services:
+  - type: web
+    name: sheets-crm-mcp
+    runtime: docker
+    plan: free            # free instances sleep after ~15 min idle; use "starter" for an always-on connector
+    healthCheckPath: /health
+    envVars:
+      - key: STORE
+        value: sheets
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SHEET_ID
+        sync: false
+      - key: SHEET_TAB
+        value: Contacts
+      # Secret File mounted by Render at this path (create it in the dashboard: Environment > Secret Files).
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        value: /etc/secrets/service-account.json
+      # The service's public origin, e.g. https://sheets-crm-mcp.onrender.com (no path). Known after first deploy.
+      - key: PUBLIC_URL
+        sync: false
+      - key: OAUTH_OWNER_PASSPHRASE
+        sync: false
+      - key: OAUTH_SIGNING_SECRET
+        generateValue: true
+      # Optional static bearer token alternative to OAuth (claude.ai "API key" / request header):
+      # - key: MCP_AUTH_TOKEN
+      #   generateValue: true
+      # Optional per-client scope:
+      # - key: ENABLED_TOOLS
+      #   value: search_contacts,add_contact

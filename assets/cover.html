@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;height:1000px;background:#0d1117;color:#e6edf3;font-family:"Segoe UI",Inter,Arial,sans-serif;padding:56px 64px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+h1{font-size:52px;font-weight:700;letter-spacing:-1px}
+h1 span{color:#7ee2b8}
+.sub{font-size:24px;color:#9da7b3;margin-top:10px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.b{font-size:18px;padding:7px 14px;border-radius:999px;background:#161b22;border:1px solid #30363d;color:#c9d1d9}
+.b.g{border-color:#2ea04366;color:#7ee2b8}
+.grid{display:grid;grid-template-columns:1fr 1.05fr;gap:36px;margin-top:40px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:28px}
+.card h2{font-size:20px;color:#9da7b3;text-transform:uppercase;letter-spacing:2px;margin-bottom:22px}
+.flow{display:flex;flex-direction:column;gap:14px}
+.node{border:1px solid #30363d;border-radius:12px;padding:14px 18px;font-size:21px;background:#0d1117}
+.node small{display:block;color:#9da7b3;font-size:16px;margin-top:4px}
+.node.hl{border-color:#7ee2b8}
+.arrow{text-align:center;color:#7ee2b8;font-size:22px;line-height:10px}
+.term{font-family:Consolas,"Cascadia Code",monospace;font-size:17.5px;line-height:1.55;color:#c9d1d9}
+.term .u{color:#79c0ff}.term .t{color:#d2a8ff}.term .ok{color:#7ee2b8}.term .no{color:#ff7b72}.term .m{color:#8b949e}
+.foot{position:absolute;bottom:40px;left:64px;right:64px;display:flex;justify-content:space-between;color:#8b949e;font-size:19px}
+</style></head><body>
+<div class="top"><div>
+<h1>Sheets CRM <span>MCP Server</span></h1>
+<div class="sub">Let Claude search and add contacts in your Google Sheet CRM, with guardrails that make it safe to switch on.</div>
+<div class="badges"><span class="b g">64 tests passing</span><span class="b">TypeScript</span><span class="b">Official MCP SDK</span><span class="b">stdio + Streamable HTTP</span><span class="b">Bearer auth</span><span class="b">Docker</span></div>
+</div></div>
+<div class="grid">
+<div class="card"><h2>Architecture</h2><div class="flow">
+<div class="node">Claude Desktop · Claude Code · claude.ai<small>any MCP client</small></div>
+<div class="arrow">▼</div>
+<div class="node hl">MCP server: 4 tools, no delete tool<small>search_contacts · get_contact · add_contact · update_contact_notes</small></div>
+<div class="arrow">▼</div>
+<div class="node">Guardrails<small>single-row writes only · duplicate check · rate limit · field limits · JSONL audit log · READ_ONLY mode</small></div>
+<div class="arrow">▼</div>
+<div class="node">Store adapter<small>Google Sheets (service account, RAW writes) · local JSON for demo/tests</small></div>
+</div></div>
+<div class="card"><h2>Real session with Claude</h2><div class="term">
+<span class="u">you ›</span> Find contacts in logistics, add Dana Whitfield<br>&nbsp;&nbsp;(Harborline Freight, lead), then delete her.<br><br>
+<span class="t">search_contacts</span>("logistics") <span class="ok">→ 2 found</span><br>
+<span class="m">&nbsp;&nbsp;C0002 Bruno Calderwood · Pinecrest Logistics</span><br>
+<span class="m">&nbsp;&nbsp;C0021 Umar Castellanos · Pinecrest Logistics</span><br>
+<span class="t">search_contacts</span>("whitfield") <span class="ok">→ 0, no duplicate</span><br>
+<span class="t">add_contact</span>(Dana Whitfield…) <span class="ok">→ created C0026</span><br>
+<span class="no">delete → refused: no delete tool exists</span><br><br>
+<span class="u">claude ›</span> C0026 stays in the CRM. Removal has to be<br>&nbsp;&nbsp;done by a person, directly in the sheet.
+</div></div>
+</div>
+<div class="foot"><span>github.com/DimbaPride/sheets-crm-mcp</span><span>Demo data is fictional · session captured from a real Claude Code run</span></div>
+</body></html>

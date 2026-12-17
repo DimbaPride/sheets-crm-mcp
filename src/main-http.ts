@@ -9,7 +9,7 @@ async function main(): Promise<void> {
   const rt = await createRuntime(config);
   const srv = await listen(createHttpApp(rt), config.http.host, config.http.port);
   const { port } = srv.address() as AddressInfo;
-  console.error(`sheets-crm-mcp (streamable HTTP) listening on http://${config.http.host}:${port}/mcp; store=${config.store}${config.readOnly ? ", READ_ONLY" : ""}`);
+  console.error(`sheets-crm-mcp (streamable HTTP) listening on http://${config.http.host}:${port}/mcp; store=${config.store}${config.readOnly ? ", READ_ONLY" : ""}; auth=${[config.http.authToken ? "static-bearer" : "", config.http.oauth ? `oauth(${config.http.oauth.publicUrl.origin})` : ""].filter(Boolean).join("+")}`);
 }
 
 main().catch((err) => {
