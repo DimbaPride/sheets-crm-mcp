@@ -219,3 +219,5 @@ Last run: **105 passed, 0 failed** (stable over five consecutive runs). The orig
 ---
 
 **Need an MCP server or AI agent for your own stack** (CRM, helpdesk, database, internal API)? I build these with the same tests and guardrails. Reach me on [Upwork](https://www.upwork.com/freelancers/~01975cca92b38f6d58) or order a fixed-price package on [Fiverr](https://www.fiverr.com/bergamascocaio/build-a-custom-mcp-server-to-connect-claude-to-your-tools-and-data).
+
+**Fixed price:** [a custom MCP server for your tools, from US$99 on Upwork](https://www.upwork.com/services/product/development-it-a-custom-mcp-server-that-connects-claude-to-your-tools-and-data-2133752000190849962).
